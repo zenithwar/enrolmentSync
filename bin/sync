@@ -1,0 +1,26 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use App\Database\Connection;
+use App\Database\SchemaManager;
+
+$command = $argv[1] ?? null;
+
+try {
+    if ($command === 'create-schema') {
+        $pdo = Connection::createFromEnv();
+        (new SchemaManager($pdo))->createSchema();
+        fwrite(STDOUT, "Schema created successfully.\n");
+        exit(0);
+    }
+
+    fwrite(STDERR, "Usage: php bin/sync <create-schema|import>\n");
+    exit(1);
+} catch (Throwable $e) {
+    fwrite(STDERR, "Error: " . $e->getMessage() . "\n");
+    exit(1);
+}

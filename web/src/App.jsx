@@ -71,7 +71,7 @@ export default function App() {
   const handleSyncSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
-      setErrorMsg('Pilih file CSV terlebih dahulu.');
+      setErrorMsg('Please select a CSV file first.');
       return;
     }
 
@@ -91,7 +91,7 @@ export default function App() {
       const json = await res.json();
 
       if (!res.ok) {
-        setErrorMsg(json.error || 'Terjadi kesalahan saat proses sync.');
+        setErrorMsg(json.error || 'An error occurred while processing the sync.');
       } else {
         setSyncResult(json);
         await fetchStats();
@@ -99,7 +99,7 @@ export default function App() {
         setPage(1);
       }
     } catch {
-      setErrorMsg('Gagal mengirim file ke server.');
+      setErrorMsg('Failed to upload file to server.');
     } finally {
       setSyncing(false);
     }
@@ -109,12 +109,12 @@ export default function App() {
     <div className="container">
       <header className="header">
         <h1>Enrolment Sync Dashboard</h1>
-        <p>Import, validasi, dan sinkronisasi data enrolment CSV ke PostgreSQL</p>
+        <p>Import, validate, and synchronize enrolment CSV data with PostgreSQL</p>
       </header>
 
       {errorMsg && <div className="alert error">{errorMsg}</div>}
 
-      {/* Kartu Ringkasan Statistik */}
+      {/* Summary Cards */}
       {stats && (
         <section className="stats-grid">
           <div className="stat-card">
@@ -151,10 +151,10 @@ export default function App() {
               checked={dryRun}
               onChange={(e) => setDryRun(e.target.checked)}
             />
-            Dry Run (simulasi tanpa simpan ke database)
+            Dry Run (simulation without saving to database)
           </label>
           <button type="submit" disabled={syncing} className="btn primary">
-            {syncing ? 'Memproses...' : dryRun ? 'Run Dry-Run' : 'Run Import'}
+            {syncing ? 'Processing...' : dryRun ? 'Run Dry-Run' : 'Run Import'}
           </button>
           {stats?.has_rejects_file && (
             <a href={`${API_BASE}/api/rejects`} className="btn secondary">
@@ -167,8 +167,8 @@ export default function App() {
           <div className={`sync-report ${syncResult.dry_run ? 'dry' : 'applied'}`}>
             <h3>
               {syncResult.dry_run
-                ? 'Hasil Simulasi (DRY-RUN — Database Tidak Berubah)'
-                : 'Hasil Import (APPLIED)'}
+                ? 'Simulation Result (DRY-RUN — Database does not change)'
+                : 'Import Result (APPLIED)'}
             </h3>
             <div className="report-grid">
               <div>Total Rows: <strong>{syncResult.total_rows}</strong></div>
@@ -196,18 +196,18 @@ export default function App() {
               onChange={(e) => setSearch(e.target.value)}
             />
             <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
-              <option value="">Semua Status</option>
-              <option value="active">active</option>
-              <option value="suspended">suspended</option>
-              <option value="completed">completed</option>
+              //<option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="completed">Completed</option>
             </select>
             <select value={roleFilter} onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}>
-              <option value="">Semua Role</option>
-              <option value="student">student</option>
-              <option value="teacher">teacher</option>
-              <option value="tutor">tutor</option>
+              <option value="">All Role</option>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="tutor">Tutor</option>
             </select>
-            <button type="submit" className="btn secondary">Cari</button>
+            <button type="submit" className="btn secondary">Find</button>
           </form>
         </div>
 
@@ -216,7 +216,7 @@ export default function App() {
             <thead>
               <tr>
                 <th>Email</th>
-                <th>Nama</th>
+                <th>Name</th>
                 <th>Course</th>
                 <th>Role</th>
                 <th>Status</th>
@@ -226,9 +226,9 @@ export default function App() {
             </thead>
             <tbody>
               {loadingTable ? (
-                <tr><td colSpan={7} className="center">Memuat data...</td></tr>
+                <tr><td colSpan={7} className="center">Loading data...</td></tr>
               ) : enrolments.length === 0 ? (
-                <tr><td colSpan={7} className="center">Tidak ada data ditemukan.</td></tr>
+                <tr><td colSpan={7} className="center">No data found.</td></tr>
               ) : (
                 enrolments.map((row) => (
                   <tr key={row.id}>

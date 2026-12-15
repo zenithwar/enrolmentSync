@@ -7,14 +7,72 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Database\Connection;
 use App\Database\SchemaManager;
+use App\Import\CsvStreamReader;
+use App\Import\EnrolmentRepository;
+use App\Import\RowValidator;
+use App\Import\SyncEngine;
 
 $command = $argv[1] ?? null;
 
 try {
+    $pdo = Connection::createFromEnv();
+
     if ($command === 'create-schema') {
-        $pdo = Connection::createFromEnv();
         (new SchemaManager($pdo))->createSchema();
         fwrite(STDOUT, "Schema created successfully.\n");
+        exit(0);
+    }
+
+    if ($command === 'import') {
+        $csvPath = null;
+        $dryRun = false;
+        $rejectsPath = __DIR__ . '/../storage/rejects.csv';
+        $format = 'text';
+
+        foreach (array_slice($argv, 2) as $arg) {
+            if ($arg === '--dry-run') {
+                $dryRun = true;
+            } elseif (str_starts_with($arg, '--rejects=')) {
+                $rejectsPath = substr($arg, strlen('--rejects='));
+            } elseif (str_starts_with($arg, '--format=')) {
+                $format = substr($arg, strlen('--format='));
+            } elseif (!str_starts_with($arg, '--') && $csvPath === null) {
+                $csvPath = $arg;
+            }
+        }
+
+        if ($csvPath === null) {
+            fwrite(STDERR, "Usage: php bin/sync import <path-to-csv> [--dry-run] [--rejects=storage/rejects.csv] [--format=text|json]\n");
+            exit(1);
+        }
+
+        (new SchemaManager($pdo))->createSchema();
+
+        $engine = new SyncEngine(
+            new CsvStreamReader(),
+            new RowValidator('Pacific/Auckland'),
+            new EnrolmentRepository($pdo)
+        );
+
+        $result = $engine->run($csvPath, $dryRun, $rejectsPath);
+
+        if ($format === 'json') {
+            fwrite(STDOUT, json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+        } else {
+            $modeLabel = $dryRun ? 'DRY RUN (No DB changes)' : 'IMPORT APPLIED';
+            fwrite(STDOUT, "=== {$modeLabel} ===\n");
+            fwrite(STDOUT, "Total rows    : {$result['total_rows']}\n");
+            fwrite(STDOUT, "Inserted      : {$result['inserted']}\n");
+            fwrite(STDOUT, "Updated       : {$result['updated']}\n");
+            fwrite(STDOUT, "Unchanged     : {$result['unchanged']}\n");
+            fwrite(STDOUT, "Stale skipped : {$result['stale_skipped']}\n");
+            fwrite(STDOUT, "Rejected      : {$result['rejected']}\n");
+            fwrite(STDOUT, "Duration      : {$result['duration_ms']} ms\n");
+            fwrite(STDOUT, "Peak memory   : {$result['peak_memory_mb']} MB\n");
+            if (!$dryRun && $result['rejected'] > 0) {
+                fwrite(STDOUT, "Rejects saved : {$rejectsPath}\n");
+            }
+        }
         exit(0);
     }
 

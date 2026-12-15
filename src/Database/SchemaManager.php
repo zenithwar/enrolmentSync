@@ -39,11 +39,13 @@ final class SchemaManager
             starts_at TIMESTAMPTZ NOT NULL,
             ends_at TIMESTAMPTZ NULL,
             source_updated_at TIMESTAMPTZ NOT NULL,
+            notes TEXT NULL,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             CONSTRAINT uq_enrolments_user_course UNIQUE (user_id, course_id)
         );
 
+        ALTER TABLE enrolments ADD COLUMN IF NOT EXISTS notes TEXT NULL;
         CREATE INDEX IF NOT EXISTS idx_enrolments_source_updated ON enrolments (source_updated_at);
         SQL;
 

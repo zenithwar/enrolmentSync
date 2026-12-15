@@ -191,7 +191,7 @@ export default function App() {
           <form onSubmit={handleSearchSubmit} className="filters">
             <input
               type="text"
-              placeholder="Cari email, nama, atau course..."
+              placeholder="Find email, name, or course..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -235,7 +235,7 @@ export default function App() {
                     <td>{row.email}</td>
                     <td>{`${row.first_name} ${row.last_name}`.trim()}</td>
                     <td><strong>{row.course_code}</strong></td>
-                    <td>{row.role}</td>
+                    <td className="capitalize">{row.role}</td>
                     <td><span className={`badge ${row.status}`}>{row.status}</span></td>
                     <td>{row.starts_at}</td>
                     <td>{row.ends_at || '-'}</td>
@@ -254,7 +254,7 @@ export default function App() {
           >
             &laquo; Prev
           </button>
-          <span>Halaman {pagination.page} dari {Math.max(1, pagination.total_pages)}</span>
+          <span>Page {pagination.page} of {Math.max(1, pagination.total_pages)}</span>
           <button
             className="btn secondary"
             disabled={page >= pagination.total_pages}

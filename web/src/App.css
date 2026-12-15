@@ -200,3 +200,7 @@ th {
   border-radius: 6px;
   margin-bottom: 16px;
 }
+
+.capitalize, .badge {
+  text-transform: capitalize;
+}
